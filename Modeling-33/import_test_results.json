@@ -1,0 +1,9 @@
+{
+  "numpy": "SUCCESS",
+  "matplotlib.pyplot": "SUCCESS",
+  "ipywidgets": "SUCCESS",
+  "scipy": "SUCCESS",
+  "plotly": "SUCCESS",
+  "networkx": "SUCCESS",
+  "IPython.display": "SUCCESS"
+}

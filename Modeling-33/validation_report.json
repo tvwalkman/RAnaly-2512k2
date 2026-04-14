@@ -1,0 +1,10 @@
+{
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "details": [
+    {
+      "name": "least_squares_linear",
+      "passed": 

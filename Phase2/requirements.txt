@@ -1,0 +1,18 @@
+# Phase 2 依赖（包含Phase 1所有库 + 3D增强）
+# 核心库（调整版本以兼容Python 3.12）
+numpy>=1.25.0
+matplotlib>=3.7.0
+ipywidgets>=8.0.0
+jupyter>=1.0.0
+scipy>=1.11.0
+pandas>=1.5.0,<1.6.0  # 支持plotly.express>=5.10.0
+networkx
+
+# Phase 2新增：3D交互可视化
+plotly>=5.10.0,<5.11
+
+# 可选性能加速（教学环境通常无需）
+# numba>=0.56.0,<0.57; sys_platform != "win32"  # 与Python 3.11+不兼容，已注释
+
+# 备注：所有库版本锁定到minor，确保教学环境稳定性
+# 安装后运行 utils.check_environment() 验证

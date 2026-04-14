@@ -1,0 +1,20 @@
+# Phase 3 依赖（锁定版本）
+# 核心库（保持不变）
+numpy>=1.24.0,<1.25
+matplotlib>=3.7.0,<3.8
+ipywidgets>=8.0.0,<8.1
+jupyter>=1.0.0,<1.1
+scipy>=1.10.0,<1.11
+
+# 3D可视化
+plotly>=5.10.0,<5.11
+
+# Phase 3新增：声音合成（可选）
+sounddevice>=0.4.0,<0.5; sys_platform != "win32"  # 仅教学演示，不影响核心功能
+
+# 版本说明：所有库锁定到minor版本，确保教学环境稳定性
+# 安装后务必运行 utils_v1.1.check_environment() 验证
+#
+# 教学部署建议：
+   # 1. 基础教学: pip install -r requirements.txt
+   # 2. 全功能: pip install -r requirements.txt[sounddevice]（推荐）

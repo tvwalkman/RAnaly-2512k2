@@ -1,0 +1,7 @@
+# 锁定版本到minor，确保教学环境稳定
+numpy>=1.24.0,<1.25
+matplotlib>=3.7.0,<3.8
+ipywidgets>=8.0.0,<8.1
+jupyter>=1.0.0,<1.1
+scipy>=1.10.0,<1.11
+numba>=0.56.0,<0.57; sys_platform != "win32"  # 可选性能加速
