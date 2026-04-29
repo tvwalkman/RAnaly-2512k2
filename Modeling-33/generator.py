@@ -47,6 +47,7 @@ import sys
 import os
 import subprocess
 import logging
+import json
 
 # ==================== 环境日志设置 ====================
 log_file = "environment_check.log"
@@ -505,7 +506,7 @@ interactive_graph()
     })
 
     # ==================== 4. 微分方程数值解 ====================
-    chapter3_md = '''
+    chapter3_md = r'''
 <!-- HIDDEN COLLAPSE BUTTON -->
 <script>
 function toggle_chapter3() {
@@ -693,7 +694,7 @@ display(controls)
     })
 
     # ==================== 5. 系统微分方程与稳定性分析 ====================
-    chapter4_md = '''
+    chapter4_md = r'''
 <!-- HIDDEN COLLAPSE BUTTON -->
 <script>
 function toggle_chapter4() {
@@ -865,7 +866,7 @@ interactive_predator_prey()
     })
 
     # ==================== 6. 优化理论 ====================
-    chapter5_md = '''
+    chapter5_md = r'''
 <!-- HIDDEN COLLAPSE BUTTON -->
 <script>
 function toggle_chapter5() {
@@ -1082,7 +1083,7 @@ interactive_optimization()
 # ==================== 集中式PDF验证系统 ====================
 import numpy as np
 import json
-from difflib import SequenceMatcher
+from scipy.optimize import minimize
 
 # 定义验证字典，直接引用PDF原文
 VALIDATION_DICT = {
@@ -1150,28 +1151,22 @@ def validate_all():
     
     # 验证1: 最小二乘线性拟合
     try:
-        from sklearn.linear_model import LinearRegression
-        
         test_case = VALIDATION_DICT["least_squares_linear"]
         x = np.array(test_case["input"]["x"]).reshape(-1, 1)
-        y = test_case["input"]["y"]
-        
-        model = LinearRegression()
-        model.fit(x, y)
-        a_pred, b_pred = model.coef_[0], model.intercept_
+        y = np.array(test_case["input"]["y"], dtype=np.float64)
+
+        A = np.hstack([x, np.ones((x.shape[0], 1))])
+        a_pred, b_pred = np.linalg.lstsq(A, y, rcond=None)[0]
         
         a_expected = test_case["expected"]["a"]
         error = abs(a_pred - a_expected)
-        
-        # 计算与PDF原文的字符串相似度
-        source_text = test_case["source"]
-        match_score = SequenceMatcher(None, source_text, source_text).ratio()
+        total_error += float(error)
         
         validation.add_result(
             "least_squares_linear",
             error < 0.5,  # 允许一定误差
             error,
-            match_score
+            1.0
         )
         
         print(f"✅ 最小二乘: a={a_pred:.6f}, 误差={error:.6f}")
@@ -1190,6 +1185,7 @@ def validate_all():
         poly = lagrange(x, y)
         y_eval = poly(test_case["input"]["x_eval"])
         error = abs(y_eval - test_case["expected"]["y_eval"])
+        total_error += float(error)
         
         validation.add_result("lagrange_interpolation", error < 1e-6, error, 1.0)
         print(f"✅ Lagrange插值: y={y_eval:.6f}, 误差={error:.6f}")
@@ -1211,6 +1207,7 @@ def validate_all():
         d2x0 = cs(x[0], 2)
         d2xn = cs(x[-1], 2)
         error = abs(d2x0) + abs(d2xn)
+        total_error += float(error)
         
         validation.add_result("cubic_spline_natural", error < 1e-6, error, 1.0)
         print(f"✅ 自然三次样条: S''(x₀)={d2x0:.6f}, S''(xₙ)={d2xn:.6f}, 误差={error:.6f}")
@@ -1239,6 +1236,7 @@ def validate_all():
         # 解析解 y = y0 * exp(-0.5x)
         y_exact = test_case["input"]["y0"] * np.exp(-0.5 * x_euler)
         max_error = np.max(np.abs(y_euler - y_exact))
+        total_error += float(max_error)
         
         validation.add_result("euler_method", max_error < 0.5, max_error, 1.0)
         print(f"✅ Euler方法: 最大误差={max_error:.6f}")
@@ -1263,6 +1261,7 @@ def validate_all():
         )
         
         error = abs(result.x[0] - test_case["expected"]["optimal_x"])
+        total_error += float(error)
         validation.add_result("kkt_conditions", error < 1e-4, error, 1.0)
         print(f"✅ KKT条件: x*={result.x[0]:.6f}, 误差={error:.6f}")
     except Exception as e:
@@ -1758,12 +1757,14 @@ if __name__ == "__main__":
     nb = generate_mathematical_modeling_lab()
     
     # 保存为.ipynb文件
-    # with open("mathematical_modeling_lab.ipynb", "w", encoding="utf-8") as f:
-    with open("./Modeling-33/Modeling-lab.ipynb", "w", encoding="utf-8") as f:
+    output_dir = os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(os.path.join(output_dir, "log"), exist_ok=True)
+
+    with open(os.path.join(output_dir, "mathematical_modeling_lab.ipynb"), "w", encoding="utf-8") as f:
         json.dump(nb, f, indent=2, ensure_ascii=False)
     
     # 生成环境日志
-    with open("./Modeling-33/log/environment_check.log", "w") as f:
+    with open(os.path.join(output_dir, "log", "environment_check.log"), "w") as f:
         f.write(f"RAnaly-kimi2 Environment Check Log\\n")
         f.write(f"Generated: {datetime.now()}\\n")
         f.write(f"Python Version: {sys.version}\\n")
@@ -1772,14 +1773,14 @@ if __name__ == "__main__":
     print("✅ 生成成功！")
     print("📁 产出物:")
     print("   - mathematical_modeling_lab.ipynb")
-    print("   - environment_check.log")
+    print("   - log/environment_check.log")
     print("   - validation_report.json (运行时生成)")
     print("   - import_test_results.json (运行时生成)")
     print("   - progress_state.json (运行时生成)")
     
     print("\\n🎯 下一步:")
     print("   1. 确保使用Python 3.11环境")
-    print("   2. 在notebook目录运行: jupyter notebook mathematical_modeling_lab.ipynb")
+    print("   2. 在当前目录运行: jupyter notebook mathematical_modeling_lab.ipynb")
     print("   3. 执行所有cells完成自测")
     print("   4. 运行最终验收cell验证")
     

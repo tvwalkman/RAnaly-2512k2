@@ -68,7 +68,7 @@ def dedekind_cut(alpha: float, show_explanation: bool = False):
     rationals = np.unique(np.array([p/q for p in range(-50, 51) for q in range(1, 51)]))
     lower = rationals[rationals < alpha]
     upper = rationals[rationals > alpha]
-    is_rational = np.any(np.isclose(rationals, alpha, atol=1e-6))
+    is_rational = bool(np.any(np.isclose(rationals, alpha, atol=1e-6)))
     
     if show_explanation:
         plt.figure(figsize=(11, 2))
@@ -184,6 +184,9 @@ def _test_continuity_builtin(func):
     except Exception:
         pass
     return True
+
+def _test_continuity(func):
+    return _test_continuity_builtin(func)
 
 def _test_differentiability(func):
     """验证学生构造的连续但不可导函数"""

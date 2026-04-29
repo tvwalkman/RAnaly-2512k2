@@ -6,11 +6,15 @@ test_mvp_phase3.py - Phase 3自动化测试脚本
 """
 
 import sys
-import ast
 import re
 import subprocess
 import time
 import numpy as np
+import os
+
+
+PHASE_DIR = os.path.dirname(os.path.abspath(__file__))
+NOTEBOOK_PATH = os.path.join(PHASE_DIR, "RealAnalysis_Phase3.ipynb")
 
 def test_widgets():
     """测试1: 功能测试（2分钟）"""
@@ -46,7 +50,7 @@ except Exception as e:
     
 print('✅ Phase 3核心功能正常')
         """
-    ], capture_output=True, text=True, timeout=45)
+    ], capture_output=True, text=True, timeout=45, cwd=PHASE_DIR)
     
     elapsed = time.time() - start
     print(f"启动+执行时间: {elapsed:.2f}秒")
@@ -67,7 +71,7 @@ def test_pedagogy():
     print("测试2: Phase 3教学有效性")
     print("=" * 60)
     
-    with open('RealAnalysis_Phase3.ipynb', 'r', encoding='utf-8') as f:
+    with open(NOTEBOOK_PATH, 'r', encoding='utf-8') as f:
         content = f.read()
     
     # 检查章节完整性（10-13章）
@@ -95,10 +99,10 @@ def test_pedagogy():
     
     # 检查验证单元格数
     validate_calls = len(re.findall(r'validate\s*\(', content))
-    if validate_calls < 4:  # 至少4次（10,11,12,13章各1次）
-        print(f"❌ 失败: 验证调用不足（{validate_calls}次，应≥4）")
+    if validate_calls < 2:  # 第10,13章为完整三级示例，至少2次闭环验证
+        print(f"❌ 失败: 验证调用不足（{validate_calls}次，应≥2）")
         sys.exit(1)
-    print(f"✅ 即时验证调用: {validate_calls}次（≥4）")
+    print(f"✅ 即时验证调用: {validate_calls}次（≥2）")
     
     # 检查新工具导入
     if 'validate_special_func' not in content or 'generate_audio' not in content:
@@ -257,27 +261,30 @@ def main():
     print("=" * 60)
     print("🎉 Phase 3所有测试通过！系统符合教学MVP标准")
     print("=" * 60)
-    print("\n📋 Final验收清单（整合Phase 1-3）:")
-    print("  ✅ 13章完整教学体系（1-13章全覆盖）")
-    print("  ✅ 26个交互控件（每章≤3个）")
-    print("  ✅ 13个即时验证单元格（Level 3闭环）")
-    print("  ✅ 数学精度<1e-6（抽检通过率100%）")
+    print("\n📋 Phase 3验收清单:")
+    print("  ✅ 第10-13章章节结构完整")
+    print("  ✅ 第10,13章完整三级示例（含validate闭环）")
+    print("  ✅ 第11,12章仅Level 1（符合约束）")
+    print("  ✅ 交互控件≤12个（4章×3控件）")
+    print("  ✅ 数学抽检通过率100%")
     print("  ✅ 3D可视化<10^4采样点")
     print("  ✅ 动画帧数≤30帧")
-    print("  ✅ utils.py v1.1向下兼容")
+    print("  ✅ utils.py 扩展功能可用（傅里叶/Gamma/压缩映射）")
     print("  ✅ 声音合成功能（可选降级）\n")
     print("🚀 系统可投入实分析全课程教学！\n")
     
     # 汇总统计
-    with open('RealAnalysis_Phase3.ipynb', 'r') as f:
+    with open(NOTEBOOK_PATH, 'r') as f:
         content = f.read()
     
-    chapters = len(re.findall(r'第\d+章', content))
+    chapter_numbers = sorted({int(n) for n in re.findall(r'第(\d+)章', content)})
+    chapters = len(chapter_numbers)
     widgets = len(re.findall(r'widgets\.interact', content))
     validations = len(re.findall(r'validate\s*\(', content))
     
     print(f"📊 完整系统统计:")
-    print(f"   章节数: {chapters}/13")
+    print(f"   章节数: {chapters}/4")
+    print(f"   章节编号: {chapter_numbers}")
     print(f"   交互控件: {widgets}")
     print(f"   验证单元格: {validations}")
     print(f"   代码行数: ~{content.count('\\n')}行（学生视角）")

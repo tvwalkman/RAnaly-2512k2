@@ -110,7 +110,7 @@ def dedekind_cut(alpha: float, show_explanation: bool = False):
     upper = rationals[rationals > alpha]
     
     # 检查是否逼近有理数
-    is_rational = np.any(np.isclose(rationals, alpha, atol=1e-6))
+    is_rational = bool(np.any(np.isclose(rationals, alpha, atol=1e-6)))
     
     if show_explanation:
         plt.figure(figsize=(11, 2))
@@ -253,6 +253,9 @@ def _test_continuity_builtin(func):
         pass  # 无定义是可接受的可去间断
     
     return True
+
+def _test_continuity(func):
+    return _test_continuity_builtin(func)
 
 def _test_differentiability(func):
     """验证学生构造的连续但不可导函数"""

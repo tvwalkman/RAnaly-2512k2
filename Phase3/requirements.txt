@@ -1,0 +1,15 @@
+# Phase 3 依赖（锁定版本）
+# 核心库
+numpy>=1.24.0,<1.25
+matplotlib>=3.7.0,<3.8
+ipywidgets>=8.0.0,<8.1
+jupyter>=1.0.0,<1.1
+scipy>=1.10.0,<1.11
+
+# 3D可视化
+plotly>=5.10.0,<5.11
+
+# Phase 3新增：声音合成（可选）
+sounddevice>=0.4.0,<0.5; sys_platform != "win32"
+
+# 版本说明：所有库锁定到minor版本，确保教学环境稳定性

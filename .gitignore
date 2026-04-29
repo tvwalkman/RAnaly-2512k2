@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+.venv/
+venv/
+
+environment_check.log
+Modeling-33/log/
+Modeling-33/*.log
+Modeling-33/*.json
+Modeling-33/Modeling-lab.ipynb
+Modeling-33/mathematical_modeling_lab.ipynb

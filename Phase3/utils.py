@@ -83,7 +83,7 @@ def dedekind_cut(alpha: float, show_explanation: bool = False):
     rationals = np.unique(np.array([p/q for p in range(-50, 51) for q in range(1, 51)]))
     lower = rationals[rationals < alpha]
     upper = rationals[rationals > alpha]
-    is_rational = np.any(np.isclose(rationals, alpha, atol=1e-6))
+    is_rational = bool(np.any(np.isclose(rationals, alpha, atol=1e-6)))
     
     if show_explanation:
         plt.figure(figsize=(11, 2))
@@ -197,6 +197,9 @@ def _test_continuity_builtin(func):
     if abs(func(0) - 1) > 0.1:  # lim sinx/x = 1
         raise AssertionError("在x=0处不连续")
     return True
+
+def _test_continuity(func):
+    return _test_continuity_builtin(func)
 
 def _test_differentiability(func):
     h = 1e-6
@@ -430,4 +433,3 @@ def generate_audio(func: Callable, n: int = 5, duration: float = 0.5):
         sd.wait()
     except Exception as e:
         print(f"⚠️  声音播放失败: {e}")
-
